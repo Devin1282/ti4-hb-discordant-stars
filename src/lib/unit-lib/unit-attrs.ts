@@ -272,7 +272,7 @@ export const unitAttrs: Array<UnitAttrsSchemaType> = [
     {
       name: "Sabre II",
       unit: "destroyer",
-      nsidName: "sabre-runner-2",
+      nsidName: "sabre-2",
       antiFighterBarrage: { dice: 3, hit: 6 },
       spaceCombat: { hit: 7 },
     },
@@ -472,12 +472,14 @@ export const unitAttrs: Array<UnitAttrsSchemaType> = [
       unit: "infantry",
       nsidName: "unholy-abomination-1",
       groundCombat: { hit: 5 },
+      cost: 1,
     },
     {
       name: "Unholy Abomination II",
       unit: "infantry",
       nsidName: "unholy-abomination-2",
       groundCombat: { hit: 4 },
+      cost: 1,
     },
     {
       name: "Impactor I",
