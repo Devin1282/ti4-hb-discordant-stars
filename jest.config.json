@@ -1,10 +1,7 @@
 {
   "preset": "ts-jest",
   "testEnvironment": "node",
-  "setupFilesAfterEnv": [
-    "./node_modules/ti4-ttpg-ts/build/global/global.js",
-    "./node_modules/ti4-ttpg-ts/build/global/jest-setup.js"
-  ],
+  "setupFilesAfterEnv": ["<rootDir>/jest.setup.js"],
   "moduleNameMapper": {
     "^@tabletop-playground/api$": "ttpg-mock"
   },
