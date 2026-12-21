@@ -21,6 +21,11 @@ export const Vox: UnitModifierSchemaType = {
     return false;
   },
   apply: (combatRoll: CombatRoll): void => {
+    const flagship: UnitAttrs | undefined = combatRoll.self.unitAttrsSet.get("flagship");
+    if (!flagship) {
+      return;
+    }
+
     const planets = combatRoll.system?.getPlanets() ?? [];
     
     const traitCounts: Record<string, number> = {};
@@ -42,6 +47,5 @@ export const Vox: UnitModifierSchemaType = {
     if (spaceCombat) {
       spaceCombat.addDice(planetCount);
     }
-    
   },
 };
