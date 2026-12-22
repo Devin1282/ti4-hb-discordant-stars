@@ -16,6 +16,9 @@ unitModifiers.push(CombinatorialBypass);
 import { CombatTransport2 } from "./data/unit-modifiers/discordant-stars/combat-transport-2";
 unitModifiers.push(CombatTransport2);
 
+import { DhonrazInstallations } from "./data/unit-modifiers/discordant-stars/dhonraz-installations";
+unitModifiers.push(DhonrazInstallations);
+
 import { GardenWorlds } from "./data/unit-modifiers/discordant-stars/garden-worlds";
 unitModifiers.push(GardenWorlds);
 
