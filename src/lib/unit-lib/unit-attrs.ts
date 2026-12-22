@@ -75,7 +75,7 @@ export const unitAttrs: Array<UnitAttrsSchemaType> = [
       name: "Beg Bersha", 
       unit: "flagship",
       nsidName: "beg-bersha",
-      spaceCombat: { dice: 2, hit: 7 },
+      spaceCombat: { hit: 7 },
       bombardment: { hit: 7 },
     },
     {
