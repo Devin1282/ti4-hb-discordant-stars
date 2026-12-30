@@ -22,7 +22,10 @@ export const AwakenedPlanetoids: UnitModifierSchemaType = {
         //check that at least one ground force exists, if so, add planet as Synthetic unit
         let hasGroundForce = false;
         for (const unitAttrs of combatRoll.self.unitAttrsSet.getAll()) {
-            hasGroundForce = unitAttrs.isGround();
+            if (unitAttrs.isGround()) {
+                hasGroundForce = true;
+                break;
+            }
         }
         if (hasGroundForce) {
             const resources = combatRoll.planet?.getResources();
@@ -45,7 +48,10 @@ export const AwakenedPlanetoids: UnitModifierSchemaType = {
         //Check that at least one ship still exists, if so, add all planets as synthetic units
         let hasShip = false;
         for (const unitAttrs of combatRoll.self.unitAttrsSet.getAll()) {
-            hasShip = unitAttrs.isShip();
+            if (unitAttrs.isShip()) {
+                hasShip = true;
+                break;
+            }
         }
         if (hasShip) {
             const planets = combatRoll.system?.getPlanets() ?? [];

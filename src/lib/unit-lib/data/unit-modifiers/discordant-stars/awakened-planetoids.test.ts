@@ -98,8 +98,8 @@ it("ground combat does not add synthetic unit without ground force", () => {
   expect(added.length).toBe(0);
 });
 
-// POSSIBLE SOURCE BUG: hasGroundForce is overwritten on each iteration, so only the final unit's isGround value is used.
-it("ground combat does not add synthetic unit when final unit is not ground", () => {
+// If any unit is ground, the boolean must be true even if the final unit is not.
+it("ground combat adds synthetic unit when any unit is ground, even if the final unit is not", () => {
   const added: AddedUnit[] = [];
   const roll = {
     getRollType: () => "groundCombat",
@@ -122,7 +122,8 @@ it("ground combat does not add synthetic unit when final unit is not ground", ()
 
   AwakenedPlanetoids.apply(roll);
 
-  expect(added.length).toBe(0);
+  expect(added.length).toBe(1);
+  expect(added[0]!.unit.spaceCombat).toEqual({ hit: 6 });
 });
 
 it("ground combat does not add synthetic unit without resources", () => {
@@ -250,8 +251,8 @@ it("space combat does not add synthetic unit without ship", () => {
   expect(added.length).toBe(0);
 });
 
-// POSSIBLE SOURCE BUG: hasShip is overwritten on each iteration, so only the final unit's isShip value is used.
-it("space combat does not add synthetic unit when final unit is not ship", () => {
+// If any unit is a ship, the boolean must be true even if the final unit is not.
+it("space combat adds synthetic unit when any unit is a ship, even if the final unit is not", () => {
   const added: AddedUnit[] = [];
   const roll = {
     getRollType: () => "spaceCombat",
@@ -275,7 +276,9 @@ it("space combat does not add synthetic unit when final unit is not ship", () =>
 
   AwakenedPlanetoids.apply(roll);
 
-  expect(added.length).toBe(0);
+  expect(added.length).toBe(1);
+  expect(added[0]!.unit.name).toBe("Awakened Planetoids (Quann)");
+  expect(added[0]!.unit.spaceCombat).toEqual({ hit: 7 });
 });
 
 it("space combat skips planets without resources", () => {
