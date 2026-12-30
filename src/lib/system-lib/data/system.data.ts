@@ -20,6 +20,11 @@ export const systems: Array<SystemSchemaType> = [
             ],
         },
         {
+            tile: 2034,
+            isHome: false,
+            anomalies: ["asteroid-field"],
+        },
+        {
             tile: 2033,
             isHome: true,
             planets: [
