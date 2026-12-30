@@ -19,7 +19,7 @@ export const WoundDefense: UnitModifierSchemaType = {
     let isNebula: boolean = false;
     if (combatRoll.system) {
     isNebula = combatRoll.system.getAttachments().some(
-        (attachment) => attachment.getNsidName() === "token.system:discordant-stars/wound-token"
+        (attachment) => attachment.getNsidName() === "wound-token"
     );
   }
     return rollType === "spaceCombat" && isNebula && isDefender;

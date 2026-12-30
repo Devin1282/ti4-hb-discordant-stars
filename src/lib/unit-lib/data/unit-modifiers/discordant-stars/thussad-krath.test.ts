@@ -1,4 +1,5 @@
 import { CombatAttrs, CombatRoll, UnitAttrs, UnitPlastic } from "ti4-ttpg-ts";
+import { MockGameObject } from "ttpg-mock";
 import { placeGameObjects, SELF, OPPONENT } from "./abstract.test";
 import { ThussadKrath } from "./thussad-krath";
 import { Rotator } from "@tabletop-playground/api";
@@ -135,4 +136,168 @@ it("modifier (ground combat with damaged mechs)", () => {
 
   // Both damaged mechs selected (2 dice added total to the unit pool)
   expect(groundCombat.getExtraDice()).toBe(2);
+});
+it("modifier (space combat with damaged ground unit lacking space combat attrs)", () => {
+  placeGameObjects({
+    self: [THUSSAD_KRATH_NSID],
+    selfUnits: new Map([
+      ["mech", 1],
+      ["cruiser", 1],
+    ]),
+  });
+
+  const unitPlastics: Array<UnitPlastic> = UnitPlastic.getAll();
+  for (const plastic of unitPlastics) {
+    if (
+      plastic.getOwningPlayerSlot() === SELF &&
+      (plastic.getUnit() === "mech" || plastic.getUnit() === "cruiser")
+    ) {
+      const rot: Rotator = plastic.getObj().getRotation();
+      rot.roll += 180;
+      plastic.getObj().setRotation(rot);
+    }
+  }
+
+  const combatRoll = CombatRoll.createCooked({
+    rollType: "spaceCombat",
+    hex: "<0,0,0>",
+    activatingPlayerSlot: OPPONENT,
+    rollingPlayerSlot: SELF,
+  });
+
+  expect(combatRoll.getUnitModifierNames()).toEqual(["Thussad Krath"]);
+
+  // The mech has no space combat attrs, so nothing is added to it.
+  const mechAttrs: UnitAttrs = combatRoll.self.unitAttrsSet.getOrThrow("mech");
+  expect(mechAttrs.getSpaceCombat()).toBeUndefined();
+
+  // The cruiser gets the extra die.
+  const cruiserAttrs: UnitAttrs =
+    combatRoll.self.unitAttrsSet.getOrThrow("cruiser");
+  expect(cruiserAttrs.getSpaceCombatOrThrow().getExtraDice()).toBe(1);
+});
+
+it("modifier (ground combat with damaged unit lacking ground combat attrs)", () => {
+  placeGameObjects({
+    self: [THUSSAD_KRATH_NSID],
+    selfUnits: new Map([
+      ["mech", 1],
+      ["cruiser", 1],
+    ]),
+  });
+
+  const unitPlastics: Array<UnitPlastic> = UnitPlastic.getAll();
+  for (const plastic of unitPlastics) {
+    if (
+      plastic.getOwningPlayerSlot() === SELF &&
+      (plastic.getUnit() === "mech" || plastic.getUnit() === "cruiser")
+    ) {
+      const rot: Rotator = plastic.getObj().getRotation();
+      rot.roll += 180;
+      plastic.getObj().setRotation(rot);
+    }
+  }
+
+  const combatRoll = CombatRoll.createCooked({
+    rollType: "groundCombat",
+    hex: "<0,0,0>",
+    planetName: "Jord",
+    activatingPlayerSlot: OPPONENT,
+    rollingPlayerSlot: SELF,
+  });
+
+  expect(combatRoll.getUnitModifierNames()).toEqual(["Thussad Krath"]);
+
+  // The cruiser has no ground combat attrs, so nothing is added to it.
+  const cruiserAttrs: UnitAttrs =
+    combatRoll.self.unitAttrsSet.getOrThrow("cruiser");
+  expect(cruiserAttrs.getGroundCombat()).toBeUndefined();
+
+  // The mech gets the extra die(s).
+  const mechAttrs: UnitAttrs = combatRoll.self.unitAttrsSet.getOrThrow("mech");
+  expect(mechAttrs.getGroundCombatOrThrow().getExtraDice()).toBe(1);
+});
+
+it("apply guard (opponent plastics and types missing from attrs set)", () => {
+  const selfCruiserObj = MockGameObject.simple("unit:base/cruiser", {
+    owningPlayerSlot: SELF,
+  });
+  const selfDestroyerObj = MockGameObject.simple("unit:base/destroyer", {
+    owningPlayerSlot: SELF,
+  });
+  const opponentCruiserObj = MockGameObject.simple("unit:base/cruiser", {
+    owningPlayerSlot: OPPONENT,
+  });
+
+  // Damage the two self units (face down).
+  for (const obj of [selfCruiserObj, selfDestroyerObj]) {
+    const rot: Rotator = obj.getRotation();
+    rot.roll += 180;
+    obj.setRotation(rot);
+  }
+
+  const combatRoll = {
+    self: {
+      playerSlot: SELF,
+      unitPlasticHex: [
+        {
+          getOwningPlayerSlot: () => OPPONENT,
+          getUnit: () => "cruiser",
+          getObj: () => opponentCruiserObj,
+        },
+        {
+          getOwningPlayerSlot: () => SELF,
+          getUnit: () => "cruiser",
+          getObj: () => selfCruiserObj,
+        },
+        {
+          getOwningPlayerSlot: () => SELF,
+          getUnit: () => "destroyer",
+          getObj: () => selfDestroyerObj,
+        },
+      ],
+      unitAttrsSet: { get: () => undefined },
+    },
+    getRollType: () => "spaceCombat",
+  } as unknown as CombatRoll;
+
+  expect(() => ThussadKrath.apply(combatRoll)).not.toThrow();
+});
+
+it("apply guard (ground combat with types missing from attrs set)", () => {
+  const cruiserObj = MockGameObject.simple("unit:base/cruiser", {
+    owningPlayerSlot: SELF,
+  });
+  const destroyerObj = MockGameObject.simple("unit:base/destroyer", {
+    owningPlayerSlot: SELF,
+  });
+
+  // Damage both units (face down).
+  for (const obj of [cruiserObj, destroyerObj]) {
+    const rot: Rotator = obj.getRotation();
+    rot.roll += 180;
+    obj.setRotation(rot);
+  }
+
+  const combatRoll = {
+    self: {
+      playerSlot: SELF,
+      unitPlasticHex: [
+        {
+          getOwningPlayerSlot: () => SELF,
+          getUnit: () => "cruiser",
+          getObj: () => cruiserObj,
+        },
+        {
+          getOwningPlayerSlot: () => SELF,
+          getUnit: () => "destroyer",
+          getObj: () => destroyerObj,
+        },
+      ],
+      unitAttrsSet: { get: () => undefined },
+    },
+    getRollType: () => "groundCombat",
+  } as unknown as CombatRoll;
+
+  expect(() => ThussadKrath.apply(combatRoll)).not.toThrow();
 });

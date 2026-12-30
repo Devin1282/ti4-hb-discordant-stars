@@ -1,4 +1,5 @@
 import { CombatAttrs, CombatRoll, UnitAttrs, UnitPlastic } from "ti4-ttpg-ts";
+import { MockGameObject } from "ttpg-mock";
 import { placeGameObjects, SELF, OPPONENT } from "./abstract.test";
 import { Psychospore } from "./psychospore";
 import { Rotator } from "@tabletop-playground/api";
@@ -71,4 +72,86 @@ it("modifier (splits face-up and face-down dreadnoughts into synthetic units)", 
     combatRoll.self.unitAttrsSet.getOrThrow("dreadnought-psychospore" as any);
   const psychosporeSpace: CombatAttrs = psychosporeDread.getSpaceCombatOrThrow();
   expect(psychosporeSpace.getRerollMisses()).toBe(true);
+});
+it("modifier (opponent dreadnought is ignored)", () => {
+  placeGameObjects({
+    self: [PSYCHOSPORE_NSID],
+    selfUnits: new Map([["dreadnought", 1]]),
+    opponentUnits: new Map([["dreadnought", 1]]),
+  });
+
+  const combatRoll = CombatRoll.createCooked({
+    rollType: "spaceCombat",
+    hex: "<0,0,0>",
+    activatingPlayerSlot: OPPONENT,
+    rollingPlayerSlot: SELF,
+  });
+
+  expect(combatRoll.getUnitModifierNames()).toEqual(["Psychospore"]);
+
+  // Only the self dreadnought counts; none are damaged.
+  expect(combatRoll.self.overrideUnitCountHex.get("dreadnought")).toBe(0);
+  const psychosporeDread: UnitAttrs =
+    combatRoll.self.unitAttrsSet.getOrThrow("dreadnought-psychospore" as any);
+  expect(psychosporeDread.getSpaceCombatOrThrow().getRerollMisses()).toBe(true);
+});
+
+it("modifier (all dreadnoughts damaged - no synthetic unit)", () => {
+  placeGameObjects({
+    self: [PSYCHOSPORE_NSID],
+    selfUnits: new Map([["dreadnought", 1]]),
+  });
+
+  const unitPlastics: Array<UnitPlastic> = UnitPlastic.getAll();
+  for (const plastic of unitPlastics) {
+    if (
+      plastic.getOwningPlayerSlot() === SELF &&
+      plastic.getUnit() === "dreadnought"
+    ) {
+      const rot: Rotator = plastic.getObj().getRotation();
+      rot.roll += 180;
+      plastic.getObj().setRotation(rot);
+    }
+  }
+
+  const combatRoll = CombatRoll.createCooked({
+    rollType: "spaceCombat",
+    hex: "<0,0,0>",
+    activatingPlayerSlot: OPPONENT,
+    rollingPlayerSlot: SELF,
+  });
+
+  expect(combatRoll.getUnitModifierNames()).toEqual(["Psychospore"]);
+  expect(
+    combatRoll.self.unitAttrsSet.get("dreadnought-psychospore" as any)
+  ).toBeUndefined();
+});
+
+it("apply guard (no dreadnought combat attrs)", () => {
+  const obj = MockGameObject.simple("unit:base/dreadnought", {
+    owningPlayerSlot: SELF,
+  });
+  const addSyntheticUnit = jest.fn();
+  const combatRoll = {
+    getUnitCombatAttrs: () => undefined,
+    self: {
+      playerSlot: SELF,
+      unitPlasticHex: [
+        {
+          getOwningPlayerSlot: () => OPPONENT,
+          getUnit: () => "dreadnought",
+          getObj: () => obj,
+        },
+        {
+          getOwningPlayerSlot: () => SELF,
+          getUnit: () => "dreadnought",
+          getObj: () => obj,
+        },
+      ],
+      overrideUnitCountHex: new Map(),
+      addSyntheticUnit,
+    },
+  } as unknown as CombatRoll;
+  Psychospore.apply(combatRoll);
+  expect(addSyntheticUnit).not.toHaveBeenCalled();
 });

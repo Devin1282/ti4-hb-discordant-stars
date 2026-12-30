@@ -69,3 +69,40 @@ it("modifier (1 adjacent asteroid field - adds +1 die to abilities/combat)", () 
   const spaceCombat: CombatAttrs = flagshipAttrs.getSpaceCombatOrThrow();
   expect(spaceCombat.getDice()).toBe(3);
 });
+it("apply (all flagship attrs present)", () => {
+  const addDice = jest.fn();
+  const flagshipAttrs = {
+    getBombardment: () => ({ addDice }),
+    getAntiFighterBarrage: () => ({ addDice }),
+    getSpaceCannon: () => ({ addDice }),
+    getSpaceCombat: () => ({ addDice }),
+    getGroundCombat: () => ({ addDice }),
+  };
+  const combatRoll = {
+    getAdjHexes: () => [],
+    self: {
+      playerSlot: SELF,
+      unitAttrsSet: { getOrThrow: () => flagshipAttrs },
+    },
+  } as unknown as CombatRoll;
+  WorldCracker.apply(combatRoll);
+  expect(addDice).toHaveBeenCalledTimes(5);
+});
+
+it("apply (no flagship combat attrs)", () => {
+  const flagshipAttrs = {
+    getBombardment: () => undefined,
+    getAntiFighterBarrage: () => undefined,
+    getSpaceCannon: () => undefined,
+    getSpaceCombat: () => undefined,
+    getGroundCombat: () => undefined,
+  };
+  const combatRoll = {
+    getAdjHexes: () => [],
+    self: {
+      playerSlot: SELF,
+      unitAttrsSet: { getOrThrow: () => flagshipAttrs },
+    },
+  } as unknown as CombatRoll;
+  expect(() => WorldCracker.apply(combatRoll)).not.toThrow();
+});

@@ -120,3 +120,16 @@ it("modifier (adj)", () => {
   expect(combatAttrs.getRange()).toBe(1);
   expect(combatAttrs.getExtraDice()).toBe(0);
 });
+it("apply skips non-ship units", () => {
+  const added: Array<unknown> = [];
+  const combatRoll = {
+    self: {
+      unitAttrsSet: { getAll: () => [{ isShip: () => false }] },
+      addSyntheticUnit: (unit: unknown, count: number): void => {
+        added.push(unit);
+      },
+    },
+  } as unknown as CombatRoll;
+  ProjectionOfPower.apply(combatRoll);
+  expect(added.length).toBe(0);
+});

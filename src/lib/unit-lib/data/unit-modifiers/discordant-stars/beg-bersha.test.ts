@@ -166,3 +166,42 @@ it("beg-bersha (mechs in and adjacent)", () => {
   expect(bombardment.getExtraDice()).toBe(3);
   expect(spaceCombat.getExtraDice()).toBe(3);
 });
+it("apply (all flagship attrs present)", () => {
+  placeGameObjects({});
+  const addExtraDice = jest.fn();
+  const flagshipAttrs = {
+    getBombardment: () => ({ addExtraDice }),
+    getAntiFighterBarrage: () => ({ addExtraDice }),
+    getSpaceCannon: () => ({ addExtraDice }),
+    getSpaceCombat: () => ({ addExtraDice }),
+    getGroundCombat: () => ({ addExtraDice }),
+  };
+  const combatRoll = {
+    getHex: () => "<0,0,0>",
+    self: {
+      playerSlot: SELF,
+      unitAttrsSet: { getOrThrow: () => flagshipAttrs },
+    },
+  } as unknown as CombatRoll;
+  BegBersha.apply(combatRoll);
+  expect(addExtraDice).toHaveBeenCalledTimes(5);
+});
+
+it("apply (no flagship combat attrs)", () => {
+  placeGameObjects({});
+  const flagshipAttrs = {
+    getBombardment: () => undefined,
+    getAntiFighterBarrage: () => undefined,
+    getSpaceCannon: () => undefined,
+    getSpaceCombat: () => undefined,
+    getGroundCombat: () => undefined,
+  };
+  const combatRoll = {
+    getHex: () => "<0,0,0>",
+    self: {
+      playerSlot: SELF,
+      unitAttrsSet: { getOrThrow: () => flagshipAttrs },
+    },
+  } as unknown as CombatRoll;
+  expect(() => BegBersha.apply(combatRoll)).not.toThrow();
+});

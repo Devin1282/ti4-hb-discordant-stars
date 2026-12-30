@@ -1,7 +1,7 @@
 import { CombatAttrs, CombatRoll, UnitAttrs } from "ti4-ttpg-ts";
 import { placeGameObjects, SELF, OPPONENT } from "./abstract.test";
-import { _countFlagships, TradeProtectorate } from "./trade-protectorate";
-import { MockGameObject } from "ttpg-mock";
+import { _countFlagships, _getCelagromHex, TradeProtectorate } from "./trade-protectorate";
+import { MockContainer, MockGameObject } from "ttpg-mock";
 
 beforeEach(() => {
   TI4.unitModifierRegistry.load("discordant-stars", [TradeProtectorate]);
@@ -124,4 +124,9 @@ it("_countFlagships (opponent flagships)", () => {
   });
   const count: number = _countFlagships(SELF);
   expect(count).toBe(0);
+});
+it("_getCelagromHex (contained Celagrom token ignored)", () => {
+  const container = new MockContainer();
+  MockGameObject.simple(CELAGROM_TOKEN_NSID, { container });
+  expect(_getCelagromHex().size).toBe(0);
 });

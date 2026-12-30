@@ -106,3 +106,62 @@ it("modifier (system with multiple planets sharing a trait - +2 dice)", () => {
   const spaceCombat: CombatAttrs = flagshipAttrs.getSpaceCombatOrThrow();
   expect(spaceCombat.getDice()).toBe(4);
 });
+it("applies false without flagship", () => {
+  const combatRoll = {
+    getRollType: () => "spaceCombat",
+    self: { unitAttrsSet: { get: () => undefined } },
+  } as unknown as CombatRoll;
+  expect(Vox.applies(combatRoll)).toBe(false);
+});
+
+it("apply without flagship (early return)", () => {
+  const combatRoll = {
+    self: { unitAttrsSet: { get: () => undefined } },
+  } as unknown as CombatRoll;
+  expect(() => Vox.apply(combatRoll)).not.toThrow();
+});
+
+it("apply without system (no planets)", () => {
+  const addDice = jest.fn();
+  const combatRoll = {
+    self: {
+      unitAttrsSet: {
+        get: () => ({ getSpaceCombat: () => ({ addDice }) }),
+      },
+    },
+    system: undefined,
+  } as unknown as CombatRoll;
+  Vox.apply(combatRoll);
+  expect(addDice).toHaveBeenCalledWith(0);
+});
+
+it("apply with planets of differing traits (max frequency 1)", () => {
+  const addDice = jest.fn();
+  const combatRoll = {
+    self: {
+      unitAttrsSet: {
+        get: () => ({ getSpaceCombat: () => ({ addDice }) }),
+      },
+    },
+    system: {
+      getPlanets: () => [
+        { getTraits: () => ["cultural"] },
+        { getTraits: () => ["industrial"] },
+      ],
+    },
+  } as unknown as CombatRoll;
+  Vox.apply(combatRoll);
+  expect(addDice).toHaveBeenCalledWith(1);
+});
+
+it("apply guard (flagship without space combat)", () => {
+  const combatRoll = {
+    self: {
+      unitAttrsSet: {
+        get: () => ({ getSpaceCombat: () => undefined }),
+      },
+    },
+    system: { getPlanets: () => [] },
+  } as unknown as CombatRoll;
+  expect(() => Vox.apply(combatRoll)).not.toThrow();
+});

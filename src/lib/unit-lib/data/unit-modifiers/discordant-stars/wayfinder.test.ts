@@ -102,3 +102,38 @@ it("_countFragmentTokens (opponent tokens)", () => {
   const count: number = _countFragmentTokens(SELF);
   expect(count).toBe(0);
 });
+it("apply (all flagship attrs present)", () => {
+  const addHit = jest.fn();
+  const flagshipAttrs = {
+    getBombardment: () => ({ addHit }),
+    getAntiFighterBarrage: () => ({ addHit }),
+    getSpaceCannon: () => ({ addHit }),
+    getSpaceCombat: () => ({ addHit }),
+    getGroundCombat: () => ({ addHit }),
+  };
+  const combatRoll = {
+    self: {
+      playerSlot: SELF,
+      unitAttrsSet: { getOrThrow: () => flagshipAttrs },
+    },
+  } as unknown as CombatRoll;
+  Wayfinder.apply(combatRoll);
+  expect(addHit).toHaveBeenCalledTimes(5);
+});
+
+it("apply (no flagship combat attrs)", () => {
+  const flagshipAttrs = {
+    getBombardment: () => undefined,
+    getAntiFighterBarrage: () => undefined,
+    getSpaceCannon: () => undefined,
+    getSpaceCombat: () => undefined,
+    getGroundCombat: () => undefined,
+  };
+  const combatRoll = {
+    self: {
+      playerSlot: SELF,
+      unitAttrsSet: { getOrThrow: () => flagshipAttrs },
+    },
+  } as unknown as CombatRoll;
+  expect(() => Wayfinder.apply(combatRoll)).not.toThrow();
+});

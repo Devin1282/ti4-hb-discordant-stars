@@ -53,3 +53,63 @@ it("does not apply to non-spaceCombat roll types", () => {
 
   expect(combatRoll.getUnitModifierNames()).toEqual([]);
 });
+it("applies with wound token attachment (defender)", () => {
+  const combatRoll = {
+    getRollType: () => "spaceCombat",
+    getActivatingPlayerSlot: () => OPPONENT,
+    self: { playerSlot: SELF },
+    system: {
+      getAttachments: () => [
+        { getNsidName: () => "wound-token" },
+      ],
+    },
+  } as unknown as CombatRoll;
+  expect(WoundDefense.applies(combatRoll)).toBe(true);
+});
+
+it("does not apply to attacker when wound token attachment present", () => {
+  const combatRoll = {
+    getRollType: () => "spaceCombat",
+    getActivatingPlayerSlot: () => SELF,
+    self: { playerSlot: SELF },
+    system: {
+      getAttachments: () => [
+        { getNsidName: () => "wound-token" },
+      ],
+    },
+  } as unknown as CombatRoll;
+  expect(WoundDefense.applies(combatRoll)).toBe(false);
+});
+
+it("applies false when system is undefined", () => {
+  const combatRoll = {
+    getRollType: () => "spaceCombat",
+    getActivatingPlayerSlot: () => OPPONENT,
+    self: { playerSlot: SELF },
+  } as unknown as CombatRoll;
+  expect(WoundDefense.applies(combatRoll)).toBe(false);
+});
+
+it("apply skips units without space combat attrs", () => {
+  const combatRoll = {
+    self: {
+      unitAttrsSet: {
+        getAll: () => [{ getSpaceCombat: () => undefined }],
+      },
+    },
+  } as unknown as CombatRoll;
+  expect(() => WoundDefense.apply(combatRoll)).not.toThrow();
+});
+
+it("apply adds +1 hit to units with space combat", () => {
+  const addHit = jest.fn();
+  const combatRoll = {
+    self: {
+      unitAttrsSet: {
+        getAll: () => [{ getSpaceCombat: () => ({ addHit }) }],
+      },
+    },
+  } as unknown as CombatRoll;
+  WoundDefense.apply(combatRoll);
+  expect(addHit).toHaveBeenCalledWith(1);
+});

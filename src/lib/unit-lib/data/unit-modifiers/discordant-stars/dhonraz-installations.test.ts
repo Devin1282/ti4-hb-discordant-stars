@@ -184,3 +184,17 @@ it("cooked space cannon roll includes SPACE CANNON 5 for core token planets", ()
   );
   expect(syntheticAttrs?.getSpaceCannonOrThrow().getHit()).toBe(5);
 });
+it("apply without system (no planets)", () => {
+  const added: AddedUnit[] = [];
+  const roll = {
+    getRollType: () => "spaceCannonOffense",
+    system: undefined,
+    self: {
+      addSyntheticUnit: (unit: SyntheticUnit, count: number): void => {
+        added.push({ unit, count });
+      },
+    },
+  } as unknown as CombatRoll;
+  DhonrazInstallations.apply(roll);
+  expect(added.length).toBe(0);
+});

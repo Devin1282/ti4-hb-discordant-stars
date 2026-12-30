@@ -192,3 +192,34 @@ it("annah-regia (off-planet destroyers)", () => {
     combatRoll.self.unitAttrsSet.getOrThrow("flagship");
   expect(flagshipAttrs.getSpaceCombat()?.getHit()).toBe(8);
 });
+it("applies (ground combat with flagship)", () => {
+  placeGameObjects({
+    selfUnits: new Map([["flagship", 1]]),
+  });
+  const combatRoll: CombatRoll = CombatRoll.createCooked({
+    rollType: "groundCombat",
+    hex: "<0,0,0>",
+    planetName: "Jord",
+    activatingPlayerSlot: OPPONENT,
+    rollingPlayerSlot: SELF,
+  });
+  expect(AnnahRegia.applies(combatRoll)).toBe(true);
+});
+
+it("apply guard (flagship attrs without space combat but with ground combat)", () => {
+  const groundAddHit = jest.fn();
+  const unitAttrs = {
+    isShip: () => true,
+    getUnit: () => "flagship",
+    getSpaceCombat: () => undefined,
+    getGroundCombat: () => ({ addHit: groundAddHit }),
+  };
+  const combatRoll = {
+    self: {
+      playerSlot: SELF,
+      unitAttrsSet: { getAll: () => [unitAttrs] },
+    },
+  } as unknown as CombatRoll;
+  AnnahRegia.apply(combatRoll);
+  expect(groundAddHit).toHaveBeenCalled();
+});

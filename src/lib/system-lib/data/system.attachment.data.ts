@@ -14,7 +14,6 @@ export const systemAttachments: Array<SystemAttachmentSchemaType> = [
     {
       name: "Wound Token",
       nsidName: "wound-token",
-      doNotAttach: true,
       anomalies: ["gravity-rift", "nebula"],
     },
 ];

@@ -28,3 +28,19 @@ it("orbital defense grid", () => {
   expect(combatRoll.self.getCount("orbital-defense-grid" as UnitType)).toBe(1);
   expect(combatRoll.self.getCount("infantry")).toBe(1);
 });
+it("apply skips unit types the player already fields (continue branch)", () => {
+  const added: Array<{ unit: UnitType; count: number }> = [];
+  const combatRoll = {
+    self: {
+      unitAttrsSet: {
+        getAll: () => [{ getUnit: () => "orbital-defense-grid" as UnitType }],
+      },
+      hasUnit: () => true,
+      addSyntheticUnit: (unit: { unit: UnitType }, count: number): void => {
+        added.push({ unit: unit.unit, count });
+      },
+    },
+  } as unknown as CombatRoll;
+  OrbitalDefenseGrid.apply(combatRoll);
+  expect(added.length).toBe(0);
+});

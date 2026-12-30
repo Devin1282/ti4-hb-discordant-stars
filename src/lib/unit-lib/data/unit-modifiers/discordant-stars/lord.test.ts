@@ -1,7 +1,7 @@
 import { CombatAttrs, CombatRoll, UnitAttrs } from "ti4-ttpg-ts";
 import { placeGameObjects, SELF, OPPONENT } from "./abstract.test";
 import { _getLordHex, TheLord } from "./lord";
-import { MockGameObject } from "ttpg-mock";
+import { MockContainer, MockGameObject } from "ttpg-mock";
 
 beforeEach(() => {
   TI4.unitModifierRegistry.load("discordant-stars", [TheLord]);
@@ -58,4 +58,9 @@ it("_getLordHex", () => {
   MockGameObject.simple(LORD_TOKEN_NSID);
   const lordHexes = _getLordHex();
   expect(lordHexes.size).toBeGreaterThan(0);
+});
+it("_getLordHex (contained Lord token ignored)", () => {
+  const container = new MockContainer();
+  MockGameObject.simple(LORD_TOKEN_NSID, { container });
+  expect(_getLordHex().size).toBe(0);
 });

@@ -104,3 +104,21 @@ it("does not apply to non-combat roll types (e.g., antiFighterBarrage)", () => {
 
   expect(combatRoll.getUnitModifierNames()).toEqual([]);
 });
+it("apply guard (ship without space combat but with ground combat)", () => {
+  const addHit = jest.fn();
+  const combatRoll = {
+    self: {
+      unitAttrsSet: {
+        getAll: () => [
+          {
+            isShip: () => true,
+            getSpaceCombat: () => undefined,
+            getGroundCombat: () => ({ addHit }),
+          },
+        ],
+      },
+    },
+  } as unknown as CombatRoll;
+  SpearOfVaylar.apply(combatRoll);
+  expect(addHit).toHaveBeenCalledWith(1);
+});

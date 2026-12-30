@@ -181,3 +181,39 @@ it("lithodax (space-dock and pds)", () => {
   const spaceCombat = flagshipAttrs.getSpaceCombatOrThrow();
   expect(spaceCombat.getDice()).toBe(3);
 });
+
+it("apply (all flagship attrs present)", () => {
+  const addDice = jest.fn();
+  const flagshipAttrs = {
+    getBombardment: () => ({ addDice }),
+    getAntiFighterBarrage: () => ({ addDice }),
+    getSpaceCannon: () => ({ addDice }),
+    getSpaceCombat: () => ({ addDice }),
+    getGroundCombat: () => ({ addDice }),
+  };
+  const combatRoll = {
+    self: {
+      playerSlot: SELF,
+      unitAttrsSet: { getOrThrow: () => flagshipAttrs },
+    },
+  } as unknown as CombatRoll;
+  Lithodax.apply(combatRoll);
+  expect(addDice).toHaveBeenCalledTimes(5);
+});
+
+it("apply (no flagship combat attrs)", () => {
+  const flagshipAttrs = {
+    getBombardment: () => undefined,
+    getAntiFighterBarrage: () => undefined,
+    getSpaceCannon: () => undefined,
+    getSpaceCombat: () => undefined,
+    getGroundCombat: () => undefined,
+  };
+  const combatRoll = {
+    self: {
+      playerSlot: SELF,
+      unitAttrsSet: { getOrThrow: () => flagshipAttrs },
+    },
+  } as unknown as CombatRoll;
+  expect(() => Lithodax.apply(combatRoll)).not.toThrow();
+});

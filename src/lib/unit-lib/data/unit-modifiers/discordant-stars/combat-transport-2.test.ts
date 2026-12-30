@@ -132,3 +132,12 @@ it("modifier (idempotent)", () => {
   CombatTransport2.apply?.(combatRoll);
   expect(getExtraRerolls(combatRoll)).toBe(1);
 });
+
+it("modifier (infantry attrs without count)", () => {
+  const combatRoll: CombatRoll = makeCombatRoll("groundCombat", [
+    { type: "infantry" } as UnitAttr,
+  ]);
+  expect(CombatTransport2.applies?.(combatRoll)).toBe(true);
+  CombatTransport2.apply?.(combatRoll);
+  expect(getExtraRerolls(combatRoll)).toBe(0);
+});

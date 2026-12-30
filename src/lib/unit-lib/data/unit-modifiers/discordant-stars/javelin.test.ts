@@ -239,3 +239,25 @@ it("_countUnitUpgradeTech (opponent techs)", () => {
   const count: number = _countUnitUpgradeTech(SELF);
   expect(count).toBe(0);
 });
+
+it("apply guard (no mech attrs)", () => {
+  const combatRoll = {
+    self: {
+      playerSlot: SELF,
+      unitAttrsSet: { get: () => undefined },
+    },
+  } as unknown as CombatRoll;
+  expect(() => Javelin.apply(combatRoll)).not.toThrow();
+});
+
+it("apply guard (mech without ground combat)", () => {
+  const combatRoll = {
+    self: {
+      playerSlot: SELF,
+      unitAttrsSet: {
+        get: () => ({ getGroundCombat: () => undefined }),
+      },
+    },
+  } as unknown as CombatRoll;
+  expect(() => Javelin.apply(combatRoll)).not.toThrow();
+});

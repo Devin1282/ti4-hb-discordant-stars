@@ -1,4 +1,5 @@
 import { CombatRoll, UnitAttrs } from "ti4-ttpg-ts";
+import { MockCard, MockCardHolder, MockGameObject } from "ttpg-mock";
 import { OPPONENT, SELF, placeGameObjects } from "./abstract.test";
 import { Nemsys, _countSecrets } from "./nemsys";
 import { unitAttrs } from "../../../unit-attrs";
@@ -130,4 +131,71 @@ it("modifier (spaceCombat, flagship, mixed self and opponent secret objectives)"
   const spaceCombat = flagshipAttrs.getSpaceCombatOrThrow();
 
   expect(spaceCombat.getDice()).toBe(2);
+});
+it("_countSecrets (secret objectives in own scoring hand)", () => {
+  new MockCardHolder({
+    templateMetadata: "card-holder:base/player-scoring",
+    owningPlayerSlot: SELF,
+    cards: [
+      MockCard.simple(SECRET_OBJECTIVE_1),
+      MockCard.simple(SECRET_OBJECTIVE_2),
+      MockCard.simple(NON_SECRET_CARD),
+    ],
+  });
+  expect(_countSecrets(SELF)).toBe(2);
+  expect(_countSecrets(OPPONENT)).toBe(0);
+});
+
+it("_countSecrets (secret objectives in opponent scoring hand)", () => {
+  new MockCardHolder({
+    templateMetadata: "card-holder:base/player-scoring",
+    owningPlayerSlot: OPPONENT,
+    cards: [MockCard.simple(SECRET_OBJECTIVE_1)],
+  });
+  expect(_countSecrets(SELF)).toBe(0);
+  expect(_countSecrets(OPPONENT)).toBe(1);
+});
+
+it("_countSecrets (scoring nsid on non-card-holder object)", () => {
+  MockGameObject.simple("card-holder:base/player-scoring", {
+    owningPlayerSlot: SELF,
+  });
+  expect(_countSecrets(SELF)).toBe(0);
+});
+
+it("apply guard (no flagship attrs)", () => {
+  const combatRoll = {
+    self: {
+      playerSlot: SELF,
+      unitAttrsSet: { get: () => undefined },
+    },
+  } as unknown as CombatRoll;
+  expect(() => Nemsys.apply(combatRoll)).not.toThrow();
+});
+
+it("apply guard (flagship without space combat)", () => {
+  const combatRoll = {
+    self: {
+      playerSlot: SELF,
+      unitAttrsSet: {
+        get: () => ({ getSpaceCombat: () => undefined }),
+      },
+    },
+  } as unknown as CombatRoll;
+  expect(() => Nemsys.apply(combatRoll)).not.toThrow();
+});
+
+it("apply guard (no secret objectives)", () => {
+  placeGameObjects({});
+  const addDice = jest.fn();
+  const combatRoll = {
+    self: {
+      playerSlot: SELF,
+      unitAttrsSet: {
+        get: () => ({ getSpaceCombat: () => ({ addDice }) }),
+      },
+    },
+  } as unknown as CombatRoll;
+  Nemsys.apply(combatRoll);
+  expect(addDice).not.toHaveBeenCalled();
 });

@@ -175,3 +175,27 @@ it("_countUnitUpgradeTech (self and opponent techs)", () => {
   expect(_countUnitUpgradeTech(SELF)).toBe(1);
   expect(_countUnitUpgradeTech(OPPONENT)).toBe(1);
 });
+
+it("apply guard (no flagship attrs)", () => {
+  const combatRoll = {
+    self: {
+      playerSlot: SELF,
+      unitAttrsSet: { get: () => undefined },
+    },
+    opponent: { playerSlot: OPPONENT },
+  } as unknown as CombatRoll;
+  expect(() => Reckoning.apply(combatRoll)).not.toThrow();
+});
+
+it("apply guard (flagship without space combat)", () => {
+  const combatRoll = {
+    self: {
+      playerSlot: SELF,
+      unitAttrsSet: {
+        get: () => ({ getSpaceCombat: () => undefined }),
+      },
+    },
+    opponent: { playerSlot: OPPONENT },
+  } as unknown as CombatRoll;
+  expect(() => Reckoning.apply(combatRoll)).not.toThrow();
+});
